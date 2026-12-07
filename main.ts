@@ -666,6 +666,14 @@ function main(): void {
     const cube = cubeFromFacelets(text);
     if (cube === null) throw new Error(`${id}/cube.txt names no cube`);
     const moves = solveCube(cube);
+    // Verify the answer before writing it: a solution that does not
+    // actually solve the cube is a solver bug, and failing loudly here
+    // beats handing in a wrong solution.txt that scores nothing.
+    if (moves !== null) {
+      const check: Cubie = { cp: [...cube.cp], co: [...cube.co], ep: [...cube.ep], eo: [...cube.eo] };
+      for (const m of moves) applyMove(check, m);
+      if (!isSolved(check)) throw new Error(`${id}: solution does not solve the cube`);
+    }
     mkdirSync(join(outputDir, id), { recursive: true });
     writeFileSync(join(outputDir, id, 'solution.txt'), (moves ?? []).map(moveName).join(' ') + '\n');
   }
